@@ -11,9 +11,9 @@ import { type AppStyles } from '../styles/makeStyles';
 import { type ThemePreference } from '../types';
 
 const USER_MANUAL_URL =
-  'https://drive.google.com/file/d/1nv1JcksJB0GfxRdCwhTW-U0pEymEEDQX/view?usp=drive_link';
+  'https://drive.google.com/file/d/15PhdwLxRjd88juPvwI7PrlRgOQAqsThl/view?usp=sharing';
 const TUTORIAL_VIDEO_URL =
-  'https://drive.google.com/file/d/1CLpkyuvgP08HHNWniK-ihgc4YFU3LutI/view?usp=drive_link';
+  'https://drive.google.com/file/d/1e8wXW7bfqq_Yi1BTgWEnMf9C_W-nd_5m/view?usp=sharing';
 
 async function openResourceLink(url: string, label: string): Promise<void> {
   try {
