@@ -26,29 +26,39 @@ different month, tap **Today** to return to the current month.
 
 The calendar legend explains the markings:
 
-- 🩸 **Period:** A saved period date. The first and last dates are included.
+- 🩸 **Period:** A saved period date. The first and last dates are included,
+  and ongoing periods are marked from their start date through today.
 - 🌸 **Fertile:** An estimated five-day window before an estimated ovulation
-  day.
-- 🥚 **Ovulation:** An estimated ovulation date.
+  day (shown for both past cycles and upcoming predictions).
+- 🥚 **Ovulation:** An estimated ovulation date (shown for both past cycles
+  and upcoming predictions).
 
-The calendar also uses a small dot to mark today's date when no period or
-fertility symbol is shown on that date. A purple outline marks an estimated
-ovulation date.
+The calendar also uses a small dot below the date to mark today when no
+period or fertility symbol is shown on that date, a small corner dot on period
+dates that have a saved flow rating or note, and a purple outline to mark an
+estimated ovulation date.
 
-Tap an available date to enter a period start, or drag across dates to enter a
-complete period. Confirm or cancel the proposed dates in the dialog before
-they are saved.
+Tap an available date to enter a period start, tap any saved period date to log
+flow intensity (using the 1–10 🩸 sliding scale) and notes, or drag across
+dates to enter a complete period. Confirm or cancel the proposed dates in the
+dialog before they are saved.
 
 ## History
 
 Open **History** to review saved records. Use **All**, **Recent 5**, or a year
 filter to narrow the list. Each record shows its start and end date, period
-duration, and cycle length when one can be calculated. An ongoing record has
-no end date or completed duration yet.
+duration, cycle length when one can be calculated, and a summary of any logged
+flow ratings and notes. An ongoing record has no end date or completed
+duration yet.
+
+Tap a period card to expand or collapse its individual dates. Tap any date in
+the expanded list to rate flow intensity on the 1–10 🩸 sliding scale and add
+or edit a note for that day.
 
 Choose **Edit** on a record to change its dates. The app checks that dates are
-valid and do not overlap another record. Use the delete button to remove a
-record; confirm the deletion when prompted.
+valid and do not overlap another record; any flow ratings or notes on dates
+that remain in the updated range are preserved. Use the delete button to
+remove a record; confirm the deletion when prompted.
 
 ## Overview and averages
 

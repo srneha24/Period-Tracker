@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { type AppStyles } from '../styles/makeStyles';
-import { type Period } from '../types';
+import { type Period, type PeriodDay } from '../types';
 import { PeriodCard } from './PeriodCard';
 
 type HistoryTabProps = {
@@ -10,9 +10,11 @@ type HistoryTabProps = {
   onFilterChange: (filter: string) => void;
   shown: Period[];
   nextPeriodById: Map<number, Period | null>;
+  periodDaysByPeriodId: Map<number, PeriodDay[]>;
   s: AppStyles;
   onEdit: (p: Period) => void;
   onDelete: (id: number) => void;
+  onSelectDay: (period: Period, date: string, dayNumber: number) => void;
 };
 
 /**
@@ -24,9 +26,11 @@ export function HistoryTab({
   onFilterChange,
   shown,
   nextPeriodById,
+  periodDaysByPeriodId,
   s,
   onEdit,
   onDelete,
+  onSelectDay,
 }: HistoryTabProps) {
   const countLabel =
     filter === 'All'
@@ -65,9 +69,11 @@ export function HistoryTab({
           key={p.id}
           p={p}
           nextPeriod={nextPeriodById.get(p.id) ?? null}
+          days={periodDaysByPeriodId.get(p.id) ?? []}
           s={s}
           onEdit={onEdit}
           onDelete={onDelete}
+          onSelectDay={onSelectDay}
         />
       ))}
       {!shown.length && (

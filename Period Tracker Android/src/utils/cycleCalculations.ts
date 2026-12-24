@@ -211,9 +211,12 @@ export function getTodayStatusEmoji(
 }
 
 /**
- * Computes historical ovulation dates and fertile windows for calendar display.
+ * Computes historical and predicted ovulation dates and fertile windows.
  */
-export function calculateFertilityData(periods: Period[]): FertilityData {
+export function calculateFertilityData(
+  periods: Period[],
+  predictions?: PredictionResult
+): FertilityData {
   const chronological = [...periods].sort(
     (a, b) => a.start_date.localeCompare(b.start_date) || a.id - b.id
   );
@@ -251,6 +254,29 @@ export function calculateFertilityData(periods: Period[]): FertilityData {
     }
 
     windowRanges.push({ start: fertileStartDate, end: ovulationDate });
+  }
+
+  if (predictions?.nextOvulation) {
+    const ovulationDate = predictions.nextOvulation;
+    const ovulationMs = parseDate(ovulationDate).getTime();
+    const fertileStartDate = formatDate(
+      new Date(ovulationMs - 5 * MS_PER_DAY)
+    );
+    const latestPeriod = chronological[chronological.length - 1];
+    const latestBoundary = latestPeriod
+      ? (latestPeriod.end_date ?? latestPeriod.start_date)
+      : null;
+
+    if (!latestBoundary || fertileStartDate > latestBoundary) {
+      ovulationDates.add(ovulationDate);
+
+      for (let offset = 5; offset >= 1; offset--) {
+        const fDate = formatDate(new Date(ovulationMs - offset * MS_PER_DAY));
+        fertilityDates.add(fDate);
+      }
+
+      windowRanges.push({ start: fertileStartDate, end: ovulationDate });
+    }
   }
 
   return { ovulationDates, fertilityDates, windowRanges };

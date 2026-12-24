@@ -20,22 +20,26 @@ Android target from a development environment, use `npm run android`.
 
 ## Features
 
-- **Calendar:** Browse months, tap a free date to record an ongoing period, or
-  drag from its first day through its last day to draft a complete period.
-  Review the dates and duration and confirm before saving. Future start dates
-  and dates already covered by saved periods cannot be selected.
+- **Calendar:** Browse months, tap an available date to record an ongoing
+  period (highlighted from start date through today), or drag from its first
+  day through its last day to draft a complete period. Review the dates and
+  duration and confirm before saving. Tap any saved period date to log daily
+  flow intensity (1–10 `🩸` sliding scale) and notes. Future dates cannot be
+  selected for period starts.
 - **Edit and delete:** Change period dates in History. The app checks for
-  invalid dates and overlap with other records. Deletion requires confirmation.
+  invalid dates and overlap with other records, and preserves daily flow/note
+  entries on retained dates. Deletion requires confirmation.
 - **History:** Review all records, the five most recent records, or records
-  filtered by start year. Records show period duration and a cycle length or a
-  long-gap marker when the following start date is available.
+  filtered by start year. Records show period duration, cycle length or a
+  long-gap marker when the following start date is available, and a summary
+  of logged flow ratings and notes. Expand any card to view or edit individual
+  period dates.
 - **Overview:** See recent and historical averages, estimated next period and
   ovulation dates, and a status for today. Recent averages use up to six latest
   consecutive cycles; historical averages use all records. Period averages
   include completed periods only.
-- **Fertility calendar:** Past cycle dates can show an estimated five-day
-  fertile window and ovulation date when both period records are complete and
-  the next start is within 45 days.
+- **Fertility calendar:** Past cycles and upcoming predictions (when
+  available) show an estimated five-day fertile window and ovulation date.
 - **Personalisation:** Set a name for the Overview greeting and choose System,
   Light, or Dark appearance. System follows the device setting.
 - **Resources:** Open the user manual and tutorial video from Personalisation.
@@ -81,6 +85,12 @@ Android APK for `arm64-v8a` using Node.js 22 and Java 17. To publish a release,
 push a version tag that starts with `v`, such as `v2.0.0`. The workflow creates
 a GitHub Release with generated release notes and attaches an APK named
 `period-tracker-v2.0.0.apk` (with the tag substituted in the filename).
+
+Run the following command to trigger the action
+
+```bash
+git tag v<version> && git push origin v<version>
+```
 
 You can also run the workflow manually from the GitHub Actions tab. A manual
 run builds the APK and uploads it as the `period-tracker-apk` workflow

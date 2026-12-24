@@ -5,6 +5,22 @@ export type Period = {
   total_days: number | null;
 };
 
+export type PeriodDay = {
+  id: number;
+  period_id: number;
+  date: string;
+  flow: number | null;
+  note: string | null;
+};
+
+export type PeriodDayDraft = {
+  periodId: number;
+  date: string;
+  dayNumber: number;
+  flow: number | null;
+  note: string | null;
+};
+
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 export type Tab = 'overview' | 'calendar' | 'history' | 'personalisation';

@@ -1,10 +1,22 @@
 import DateTimePicker, {
   type DateTimePickerChangeEvent,
 } from '@react-native-community/datetimepicker';
-import React from 'react';
-import { Modal, Platform, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Modal,
+  PanResponder,
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { type AppStyles } from '../styles/makeStyles';
-import { type Period, type RangeConfirmation } from '../types';
+import {
+  type Period,
+  type PeriodDayDraft,
+  type RangeConfirmation,
+} from '../types';
 import { daysBetween, parseDate, prettyDate } from '../utils/dateUtils';
 
 type ConfirmStartModalProps = {
@@ -274,6 +286,205 @@ export function EditPeriodModal({
               onPress={onSave}
             >
               <Text style={s.modalConfirmText}>Save changes</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+type PeriodDayModalProps = {
+  dayDraft: PeriodDayDraft | null;
+  isDark: boolean;
+  onClose: () => void;
+  onSave: (flow: number | null, note: string | null) => void;
+  s: AppStyles;
+};
+
+const FLOW_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+const THUMB_SIZE = 34;
+
+type FlowSliderProps = {
+  value: number | null;
+  onChange: (value: number) => void;
+  s: AppStyles;
+};
+
+/**
+ * Interactive 1-10 flow intensity slider with a blood emoji pointer.
+ */
+function FlowSlider({ value, onChange, s }: FlowSliderProps) {
+  const [trackWidth, setTrackWidth] = useState(0);
+  const trackWidthRef = useRef(0);
+  trackWidthRef.current = trackWidth;
+  const trackOriginXRef = useRef(0);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const valueFromX = (x: number): number => {
+    const width = trackWidthRef.current;
+    if (width <= 0) return 1;
+    const clamped = Math.max(0, Math.min(width, x));
+    return Math.round((clamped / width) * 9) + 1;
+  };
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: evt => {
+          const innerX = evt.nativeEvent.locationX - THUMB_SIZE / 2;
+          trackOriginXRef.current = evt.nativeEvent.pageX - innerX;
+          onChangeRef.current(valueFromX(innerX));
+        },
+        onPanResponderMove: evt => {
+          const innerX = evt.nativeEvent.pageX - trackOriginXRef.current;
+          onChangeRef.current(valueFromX(innerX));
+        },
+      }),
+    []
+  );
+
+  const ratio = value !== null ? (value - 1) / 9 : 0;
+  const fillWidth = value !== null ? ratio * trackWidth : 0;
+  const thumbLeft = ratio * trackWidth - THUMB_SIZE / 2;
+
+  return (
+    <View
+      style={s.flowSliderContainer}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={`Flow intensity ${value ?? 'not set'} out of 10`}
+      {...panResponder.panHandlers}
+    >
+      <View
+        style={s.flowTrack}
+        pointerEvents="none"
+        onLayout={e => setTrackWidth(e.nativeEvent.layout.width)}
+      >
+        <View style={[s.flowTrackFill, { width: fillWidth }]} />
+        <View style={s.flowTicksRow}>
+          {FLOW_STEPS.map(step => (
+            <View
+              key={step}
+              style={[
+                s.flowTick,
+                value !== null && step <= value && s.flowTickActive,
+              ]}
+            />
+          ))}
+        </View>
+        {trackWidth > 0 && (
+          <View
+            style={[
+              s.flowThumb,
+              value === null && s.flowThumbUnset,
+              { left: thumbLeft },
+            ]}
+          >
+            <Text style={s.flowThumbEmoji}>🩸</Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * Modal for logging flow intensity (1-10) and notes for a single period date.
+ */
+export function PeriodDayModal({
+  dayDraft,
+  isDark,
+  onClose,
+  onSave,
+  s,
+}: PeriodDayModalProps) {
+  const [flow, setFlow] = useState<number | null>(null);
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (dayDraft) {
+      setFlow(dayDraft.flow);
+      setNote(dayDraft.note ?? '');
+    }
+  }, [dayDraft]);
+
+  const handleSave = () => {
+    const trimmed = note.trim();
+    onSave(flow, trimmed.length > 0 ? trimmed : null);
+  };
+
+  return (
+    <Modal
+      visible={dayDraft !== null}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <View style={s.modalBackdrop}>
+        <View style={s.confirmModal}>
+          <Text style={s.confirmTitle}>
+            {dayDraft ? prettyDate(dayDraft.date) : ''}
+          </Text>
+          <Text style={s.confirmHelp}>
+            {dayDraft ? `Day ${dayDraft.dayNumber} of period` : ''}
+          </Text>
+
+          <View style={s.flowHeaderRow}>
+            <Text style={s.label}>FLOW INTENSITY (1–10)</Text>
+            <View style={s.flowHeaderActions}>
+              <Text style={s.flowValueBadge}>
+                {flow !== null ? `${flow} / 10` : 'Not set'}
+              </Text>
+              {flow !== null && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={() => setFlow(null)}
+                >
+                  <Text style={s.clearDate}>Clear</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </View>
+          <FlowSlider value={flow} onChange={setFlow} s={s} />
+          <View style={s.flowScaleLabels}>
+            <Text style={s.flowScaleText}>1 · Very light</Text>
+            <Text style={s.flowScaleText}>5 · Medium</Text>
+            <Text style={s.flowScaleText}>10 · Very heavy</Text>
+          </View>
+
+          <Text style={s.label}>
+            NOTES <Text style={s.optional}>· OPTIONAL</Text>
+          </Text>
+          <TextInput
+            style={s.dayNoteInput}
+            value={note}
+            onChangeText={setNote}
+            placeholder="Symptoms, mood, or reminders..."
+            placeholderTextColor={isDark ? '#8a7672' : '#b4a8a6'}
+            multiline
+            numberOfLines={3}
+            textAlignVertical="top"
+          />
+
+          <View style={s.confirmActions}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={s.modalCancel}
+              onPress={onClose}
+            >
+              <Text style={s.modalCancelText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={s.modalConfirm}
+              onPress={handleSave}
+            >
+              <Text style={s.modalConfirmText}>Save</Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -27,10 +27,12 @@ import {
   ConfirmRangeModal,
   ConfirmStartModal,
   EditPeriodModal,
+  PeriodDayModal,
 } from './src/components/PeriodModals';
 import { PersonalisationTab } from './src/components/PersonalisationTab';
 import {
   deletePeriodRecord,
+  getAllPeriodDays,
   getAllPeriods,
   getAppSettings,
   insertPeriodRange,
@@ -38,10 +40,13 @@ import {
   migrateDb,
   saveAppSetting,
   updatePeriodRecord,
+  upsertPeriodDayDetails,
 } from './src/db/database';
 import { makeStyles } from './src/styles/makeStyles';
 import {
   type Period,
+  type PeriodDay,
+  type PeriodDayDraft,
   type RangeConfirmation,
   type RangeDraft,
   type Tab,
@@ -59,7 +64,9 @@ function TrackerContent() {
   const today = getToday();
 
   const [periods, setPeriods] = useState<Period[]>([]);
+  const [periodDays, setPeriodDays] = useState<PeriodDay[]>([]);
   const [tab, setTab] = useState<Tab>('overview');
+  const [dayDraft, setDayDraft] = useState<PeriodDayDraft | null>(null);
   const [editingRecord, setEditingRecord] = useState<Period | null>(null);
   const [editStart, setEditStart] = useState(today);
   const [editEnd, setEditEnd] = useState('');
@@ -87,6 +94,7 @@ function TrackerContent() {
   const refresh = useCallback(() => {
     try {
       setPeriods(getAllPeriods(db));
+      setPeriodDays(getAllPeriodDays(db));
     } catch (e) {
       console.error('Failed to load periods:', e);
     }
@@ -103,6 +111,27 @@ function TrackerContent() {
       console.error('Failed to load personalisation:', e);
     }
   }, [db, refresh]);
+
+  const periodDaysByDate = useMemo(() => {
+    const map = new Map<string, PeriodDay>();
+    for (const day of periodDays) {
+      map.set(day.date, day);
+    }
+    return map;
+  }, [periodDays]);
+
+  const periodDaysByPeriodId = useMemo(() => {
+    const map = new Map<number, PeriodDay[]>();
+    for (const day of periodDays) {
+      const list = map.get(day.period_id);
+      if (list) {
+        list.push(day);
+      } else {
+        map.set(day.period_id, [day]);
+      }
+    }
+    return map;
+  }, [periodDays]);
 
   const stats = useMemo(() => calculateCycleStats(periods), [periods]);
   const predictions = useMemo(
@@ -256,6 +285,27 @@ function TrackerContent() {
     );
   };
 
+  const openDayModal = useCallback(
+    (period: Period, date: string, dayNumber: number) => {
+      const existing = periodDaysByDate.get(date);
+      setDayDraft({
+        periodId: period.id,
+        date,
+        dayNumber,
+        flow: existing?.flow ?? null,
+        note: existing?.note ?? null,
+      });
+    },
+    [periodDaysByDate]
+  );
+
+  const saveDayModal = (flow: number | null, note: string | null) => {
+    if (!dayDraft) return;
+    upsertPeriodDayDetails(db, dayDraft.periodId, dayDraft.date, flow, note);
+    setDayDraft(null);
+    refresh();
+  };
+
   const pickCalendarDate = useCallback(
     (date: string) => {
       if (date > today) {
@@ -264,16 +314,17 @@ function TrackerContent() {
           'A period start date cannot be in the future.'
         );
       }
-      if (
-        periods.some(
-          p => date >= p.start_date && date <= (p.end_date ?? p.start_date)
-        )
-      ) {
+      const matchingPeriod = periods.find(
+        p => date >= p.start_date && date <= (p.end_date ?? today)
+      );
+      if (matchingPeriod) {
+        const dayNumber = daysBetween(matchingPeriod.start_date, date) + 1;
+        openDayModal(matchingPeriod, date, dayNumber);
         return;
       }
       setConfirmDate(date);
     },
-    [periods, today]
+    [openDayModal, periods, today]
   );
 
   const confirmCycleStart = () => {
@@ -351,6 +402,8 @@ function TrackerContent() {
             calendarMonth={calendarMonth}
             onMonthChange={setCalendarMonth}
             periods={periods}
+            predictions={predictions}
+            periodDaysByDate={periodDaysByDate}
             confirmDate={confirmDate}
             rangeDraft={rangeDraft}
             onRangeDraftChange={setRangeDraft}
@@ -368,9 +421,11 @@ function TrackerContent() {
             onFilterChange={setFilter}
             shown={shown}
             nextPeriodById={stats.nextPeriodById}
+            periodDaysByPeriodId={periodDaysByPeriodId}
             s={s}
             onEdit={edit}
             onDelete={remove}
+            onSelectDay={openDayModal}
           />
         )}
         {tab === 'personalisation' && (
@@ -409,6 +464,13 @@ function TrackerContent() {
         onDateValueChange={onDateValueChange}
         onClose={closeEditModal}
         onSave={saveEditModal}
+        s={s}
+      />
+      <PeriodDayModal
+        dayDraft={dayDraft}
+        isDark={isDark}
+        onClose={() => setDayDraft(null)}
+        onSave={saveDayModal}
         s={s}
       />
 

@@ -11,6 +11,8 @@ import { type AppStyles, CALENDAR_ROW_HEIGHT } from '../styles/makeStyles';
 import {
   type CalendarDayInfo,
   type Period,
+  type PeriodDay,
+  type PredictionResult,
   type RangeDraft,
 } from '../types';
 import { calculateFertilityData } from '../utils/cycleCalculations';
@@ -26,6 +28,8 @@ type CalendarGridProps = {
   month: Date;
   onMonthChange: (month: Date | ((prev: Date) => Date)) => void;
   periods: Period[];
+  predictions: PredictionResult;
+  periodDaysByDate: Map<string, PeriodDay>;
   selected: string;
   rangeDraft: RangeDraft | null;
   onRangeDraftChange: (draft: RangeDraft | null) => void;
@@ -43,6 +47,7 @@ type TouchInfo = {
   startPageY: number;
   startDate: string;
   periodId?: number;
+  canDrag: boolean;
   isOtherMonth: boolean;
   monthOffset: -1 | 0 | 1;
 };
@@ -69,6 +74,8 @@ export function CalendarGrid({
   month,
   onMonthChange,
   periods,
+  predictions,
+  periodDaysByDate,
   selected,
   rangeDraft,
   onRangeDraftChange,
@@ -123,8 +130,8 @@ export function CalendarGrid({
   const isDraggingRef = useRef(false);
 
   const cycleFertilityData = useMemo(
-    () => calculateFertilityData(periods),
-    [periods]
+    () => calculateFertilityData(periods, predictions),
+    [periods, predictions]
   );
 
   const getCellFromLocation = useCallback(
@@ -139,15 +146,7 @@ export function CalendarGrid({
   );
 
   const isDateDisabled = useCallback(
-    (dateString: string): boolean => {
-      if (dateString > today) return true;
-      const period = periodsRef.current.find(
-        p =>
-          dateString >= p.start_date &&
-          dateString <= (p.end_date ?? p.start_date)
-      );
-      return Boolean(period && period.end_date !== null);
-    },
+    (dateString: string): boolean => dateString > today,
     [today]
   );
 
@@ -218,8 +217,20 @@ export function CalendarGrid({
           const cell = getCellFromLocation(locationX, locationY);
           if (!cell || isDateDisabled(cell.dateString)) return;
 
-          const ongoing = periodsRef.current.find(
+          const ongoingStart = periodsRef.current.find(
             p => p.start_date === cell.dateString && p.end_date === null
+          );
+          const completed = periodsRef.current.find(
+            p =>
+              p.end_date !== null &&
+              cell.dateString >= p.start_date &&
+              cell.dateString <= p.end_date
+          );
+          const ongoingNonStart = periodsRef.current.find(
+            p =>
+              p.end_date === null &&
+              cell.dateString > p.start_date &&
+              cell.dateString <= today
           );
 
           touchInfoRef.current = {
@@ -228,7 +239,8 @@ export function CalendarGrid({
             startPageX: pageX,
             startPageY: pageY,
             startDate: cell.dateString,
-            periodId: ongoing?.id,
+            periodId: ongoingStart?.id,
+            canDrag: !completed && !ongoingNonStart,
             isOtherMonth: !cell.isCurrentMonth,
             monthOffset: cell.monthOffset,
           };
@@ -239,7 +251,7 @@ export function CalendarGrid({
 
         onPanResponderMove: evt => {
           const info = touchInfoRef.current;
-          if (!info) return;
+          if (!info || !info.canDrag) return;
 
           const dx = evt.nativeEvent.pageX - info.startPageX;
           const dy = evt.nativeEvent.pageY - info.startPageY;
@@ -377,18 +389,24 @@ export function CalendarGrid({
               const period = periods.find(
                 p =>
                   cell.dateString >= p.start_date &&
-                  cell.dateString <= (p.end_date ?? p.start_date)
+                  cell.dateString <= (p.end_date ?? today)
               );
               const isInPeriod = Boolean(period);
               const isPeriodStart = period
                 ? cell.dateString === period.start_date
                 : false;
               const isPeriodEnd = period
-                ? cell.dateString === (period.end_date ?? period.start_date)
+                ? cell.dateString === (period.end_date ?? today)
                 : false;
               const isSingleDay = period
-                ? period.start_date === (period.end_date ?? period.start_date)
+                ? period.start_date === (period.end_date ?? today)
                 : false;
+              const dayEntry = periodDaysByDate.get(cell.dateString);
+              const hasDayDetails = Boolean(
+                dayEntry &&
+                  (dayEntry.flow !== null ||
+                    (dayEntry.note && dayEntry.note.trim().length > 0))
+              );
 
               const isInDraft = Boolean(
                 rangeDraft &&
@@ -496,11 +514,18 @@ export function CalendarGrid({
                         isInPeriod && s.dayNumberPeriod,
                         isInDraft && s.dayNumberDraft,
                         (isFertilityDate || isOvulation) && s.dayNumberFertile,
-                        isFuture && !isInPeriod && s.dayNumberFuture,
+                        isFuture &&
+                          !isInPeriod &&
+                          !isFertilityDate &&
+                          !isOvulation &&
+                          s.dayNumberFuture,
                       ]}
                     >
                       {cell.dayNumber}
                     </Text>
+                    {isInPeriod && hasDayDetails && (
+                      <View style={s.dayDetailsDot} />
+                    )}
                     {(isInPeriod || isInDraft) && (
                       <Text style={s.dayDrop}>🩸</Text>
                     )}

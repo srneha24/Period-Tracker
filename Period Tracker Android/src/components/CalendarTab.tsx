@@ -1,13 +1,20 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { type AppStyles } from '../styles/makeStyles';
-import { type Period, type RangeDraft } from '../types';
+import {
+  type Period,
+  type PeriodDay,
+  type PredictionResult,
+  type RangeDraft,
+} from '../types';
 import { CalendarGrid } from './CalendarGrid';
 
 type CalendarTabProps = {
   calendarMonth: Date;
   onMonthChange: (month: Date | ((prev: Date) => Date)) => void;
   periods: Period[];
+  predictions: PredictionResult;
+  periodDaysByDate: Map<string, PeriodDay>;
   confirmDate: string | null;
   rangeDraft: RangeDraft | null;
   onRangeDraftChange: (draft: RangeDraft | null) => void;
@@ -25,6 +32,8 @@ export function CalendarTab({
   calendarMonth,
   onMonthChange,
   periods,
+  predictions,
+  periodDaysByDate,
   confirmDate,
   rangeDraft,
   onRangeDraftChange,
@@ -42,6 +51,8 @@ export function CalendarTab({
         month={calendarMonth}
         onMonthChange={onMonthChange}
         periods={periods}
+        predictions={predictions}
+        periodDaysByDate={periodDaysByDate}
         selected={confirmDate ?? ''}
         rangeDraft={rangeDraft}
         onRangeDraftChange={onRangeDraftChange}
@@ -66,8 +77,9 @@ export function CalendarTab({
         </View>
       </View>
       <Text style={s.gestureHelp}>
-        Tap an available date to log a period start. Drag from start to end
-        date to save the full period record.
+        Tap an available date to log a period start, or tap any period date to
+        log flow and notes. Drag from start to end date to save the full period
+        record.
       </Text>
     </>
   );
