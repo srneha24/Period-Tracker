@@ -65,7 +65,7 @@ export async function migrateDb(db: SQLiteDatabase): Promise<void> {
       'id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
       'period_id INTEGER NOT NULL, ' +
       'date TEXT NOT NULL, ' +
-      'flow INTEGER CHECK (flow IS NULL OR (flow >= 1 AND flow <= 10)), ' +
+      'flow INTEGER CHECK (flow IS NULL OR (flow >= 0 AND flow <= 10)), ' +
       'note TEXT, ' +
       'UNIQUE(period_id, date), ' +
       'FOREIGN KEY (period_id) REFERENCES periods(id) ON DELETE CASCADE' +
@@ -100,7 +100,7 @@ export function getAllPeriodDays(db: SQLiteDatabase): PeriodDay[] {
 }
 
 /**
- * Updates flow rating (1-10) and note for a specific period day.
+ * Updates flow rating (0-10) and note for a specific period day.
  */
 export function upsertPeriodDayDetails(
   db: SQLiteDatabase,

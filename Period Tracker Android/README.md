@@ -24,7 +24,7 @@ Android target from a development environment, use `npm run android`.
   period (highlighted from start date through today), or drag from its first
   day through its last day to draft a complete period. Review the dates and
   duration and confirm before saving. Tap any saved period date to log daily
-  flow intensity (1–10 `🩸` sliding scale) and notes. Future dates cannot be
+  flow intensity (0–10 `🩸` sliding scale) and notes. Future dates cannot be
   selected for period starts.
 - **Edit and delete:** Change period dates in History. The app checks for
   invalid dates and overlap with other records, and preserves daily flow/note

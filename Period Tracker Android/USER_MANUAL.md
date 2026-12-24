@@ -39,7 +39,7 @@ dates that have a saved flow rating or note, and a purple outline to mark an
 estimated ovulation date.
 
 Tap an available date to enter a period start, tap any saved period date to log
-flow intensity (using the 1–10 🩸 sliding scale) and notes, or drag across
+flow intensity (using the 0–10 🩸 sliding scale) and notes, or drag across
 dates to enter a complete period. Confirm or cancel the proposed dates in the
 dialog before they are saved.
 
@@ -53,7 +53,7 @@ duration yet.
 
 Tap a period card to expand or collapse its individual dates. Tap any date in
 the expanded list to rate flow intensity on the 1–10 🩸 sliding scale and add
-or edit a note for that day.
+or edit a note for that day using the 0–10 🩸 sliding scale.
 
 Choose **Edit** on a record to change its dates. The app checks that dates are
 valid and do not overlap another record; any flow ratings or notes on dates

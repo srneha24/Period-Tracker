@@ -302,7 +302,7 @@ type PeriodDayModalProps = {
   s: AppStyles;
 };
 
-const FLOW_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+const FLOW_STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 const THUMB_SIZE = 34;
 
 type FlowSliderProps = {
@@ -312,7 +312,7 @@ type FlowSliderProps = {
 };
 
 /**
- * Interactive 1-10 flow intensity slider with a blood emoji pointer.
+ * Interactive 0-10 flow intensity slider with a blood emoji pointer.
  */
 function FlowSlider({ value, onChange, s }: FlowSliderProps) {
   const [trackWidth, setTrackWidth] = useState(0);
@@ -324,9 +324,9 @@ function FlowSlider({ value, onChange, s }: FlowSliderProps) {
 
   const valueFromX = (x: number): number => {
     const width = trackWidthRef.current;
-    if (width <= 0) return 1;
+    if (width <= 0) return 0;
     const clamped = Math.max(0, Math.min(width, x));
-    return Math.round((clamped / width) * 9) + 1;
+    return Math.round((clamped / width) * 10);
   };
 
   const panResponder = useMemo(
@@ -348,7 +348,7 @@ function FlowSlider({ value, onChange, s }: FlowSliderProps) {
     []
   );
 
-  const ratio = value !== null ? (value - 1) / 9 : 0;
+  const ratio = value !== null ? value / 10 : 0;
   const fillWidth = value !== null ? ratio * trackWidth : 0;
   const thumbLeft = ratio * trackWidth - THUMB_SIZE / 2;
 
@@ -394,7 +394,7 @@ function FlowSlider({ value, onChange, s }: FlowSliderProps) {
 }
 
 /**
- * Modal for logging flow intensity (1-10) and notes for a single period date.
+ * Modal for logging flow intensity (0-10) and notes for a single period date.
  */
 export function PeriodDayModal({
   dayDraft,
@@ -435,7 +435,7 @@ export function PeriodDayModal({
           </Text>
 
           <View style={s.flowHeaderRow}>
-            <Text style={s.label}>FLOW INTENSITY (1–10)</Text>
+            <Text style={s.label}>FLOW INTENSITY (0–10)</Text>
             <View style={s.flowHeaderActions}>
               <Text style={s.flowValueBadge}>
                 {flow !== null ? `${flow} / 10` : 'Not set'}
@@ -452,7 +452,7 @@ export function PeriodDayModal({
           </View>
           <FlowSlider value={flow} onChange={setFlow} s={s} />
           <View style={s.flowScaleLabels}>
-            <Text style={s.flowScaleText}>1 · Very light</Text>
+            <Text style={s.flowScaleText}>0 · None / Spotting</Text>
             <Text style={s.flowScaleText}>5 · Medium</Text>
             <Text style={s.flowScaleText}>10 · Very heavy</Text>
           </View>
